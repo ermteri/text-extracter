@@ -11,7 +11,6 @@ def split_into_sentences(text):
     """Splits a string of text into a list of sentences."""
     return nltk.sent_tokenize(text)
 
-import fitz
 
 def extract_text_and_fix_hyphens(pdf_path):
     """
@@ -33,7 +32,11 @@ def extract_text_and_fix_hyphens(pdf_path):
     while i < len(all_words):
         word_info = all_words[i]
         word = word_info[4] # The word string is at index 4
-
+        if ((word_info[5] == 0 and word_info[6] == 0) or
+                (word_info[5] == 1 and word_info[6] == 0)):
+            word = ""
+        #if word == "244" or word == "10" or word == "20":
+        #   print (word_info)
         # Check if the word ends with a hyphen and isn't a single character
         if word.endswith('-') and len(word) > 1 and i + 1 < len(all_words):
             next_word_info = all_words[i + 1]
@@ -87,9 +90,8 @@ def extract_text_from_pdf(pdf_path):
             all_words.extend(words_on_page)
         
         # Join the words from the list of lists into a single string.
-        # The first element [0] of each sublist is the word itself.
+        # The fourth element [4] of each sublist is the word itself.
         extracted_text = " ".join([word[4] for word in all_words if isinstance(word[4], str)])
-        # extracted_text = " ".join([word[0] for word in all_words])
 
         return extracted_text
     except Exception as e:
@@ -112,8 +114,10 @@ def main():
     if file_extension == '.epub':
         text = extract_text_from_epub(file_path)
     elif file_extension == '.pdf':
-        text = extract_text_and_fix_hyphens(file_path)
-        # text = extract_text_from_pdf(file_path)
+        if len(sys.argv) > 2 and sys.argv[2] == 'h':
+            text = extract_text_and_fix_hyphens(file_path)
+        else:
+            text = extract_text_from_pdf(file_path)
     else:
         print("Error: Unsupported file type. Please provide a .epub or .pdf file.")
         sys.exit(1)
